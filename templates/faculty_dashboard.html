@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Faculty Dashboard | EMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="brand-icon">EMS</div>
+
+            <div>
+                <h2>EMS Portal</h2>
+                <p>Faculty</p>
+            </div>
+
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <a href="{{ url_for('faculty_dashboard') }}" class="active">
+            Dashboard
+        </a>
+
+        <a href="#profile">My Profile</a>
+        <a href="#timetable">My Timetable</a>
+        <a href="#duties">Examination Duties</a>
+        <a href="#duty-transfer">Duty Handover</a>
+        <a href="#incoming-requests">Transfer Requests</a>
+        <a href="#duty-history">Duty History</a>
+
+        <a href="#notifications">
+            Notifications
+            {% if unread_notification_count > 0 %}
+                ({{ unread_notification_count }})
+            {% endif %}
+        </a>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- HEADER -->
+
+        <div class="page-header">
+
+            <div>
+                <h1>Faculty Dashboard</h1>
+                <p>Welcome back, {{ faculty.name }}!</p>
+            </div>
+
+        </div>
+
+        <!-- DASHBOARD STATISTICS -->
+
+        <div class="dashboard-cards">
+
+            <div class="dash-card">
+                <h3>Faculty ID</h3>
+                <h2>{{ faculty.id }}</h2>
+            </div>
+
+            <div class="dash-card">
+                <h3>Department</h3>
+                <h2 style="font-size: 19px;">
+                    {{ faculty.department }}
+                </h2>
+            </div>
+
+            <div class="dash-card">
+                <h3>Timetable Entries</h3>
+                <h2>{{ timetable|length }}</h2>
+            </div>
+
+            <div class="dash-card">
+                <h3>Total Examination Duties</h3>
+                <h2>{{ duty_count }}</h2>
+            </div>
+
+            <div class="dash-card">
+                <h3>Upcoming Duties</h3>
+                <h2>{{ upcoming_duty_count }}</h2>
+            </div>
+
+            <div class="dash-card">
+                <h3>Unread Notifications</h3>
+                <h2>{{ unread_notification_count }}</h2>
+            </div>
+
+        </div>
+
+        <!-- FACULTY PROFILE -->
+
+        <div class="content-card" id="profile">
+
+            <h2>My Profile</h2>
+
+            <div class="profile-grid">
+
+                <div class="profile-item">
+                    <label>Faculty Name</label>
+                    <strong>{{ faculty.name }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <label>Faculty ID</label>
+                    <strong>{{ faculty.id }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <label>Department</label>
+                    <strong>{{ faculty.department }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <label>Email Address</label>
+                    <strong>{{ faculty.email }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <label>Phone Number</label>
+                    <strong>{{ faculty.phone }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <label>Username</label>
+                    <strong>{{ faculty.username }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ACADEMIC TIMETABLE -->
+
+        <div class="content-card" id="timetable">
+
+            <h2>My Academic Timetable</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Subject</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Semester</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in timetable %}
+
+                        <tr>
+                            <td>{{ item.day }}</td>
+                            <td>{{ item.subject }}</td>
+                            <td>{{ item.start_time | time12 }}</td>
+                            <td>{{ item.end_time | time12 }}</td>
+                            <td>{{ item.semester }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+                                No timetable entries assigned yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- EXAMINATION DUTIES -->
+
+        <div class="content-card" id="duties">
+
+            <h2>My Examination Duties</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Examination</th>
+                            <th>Subject</th>
+                            <th>Department</th>
+                            <th>Semester</th>
+                            <th>Date</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Hall</th>
+                            <th>Building</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for duty in duties %}
+
+                        <tr>
+                            <td>{{ duty.exam_name }}</td>
+                            <td>{{ duty.subject }}</td>
+                            <td>{{ duty.department }}</td>
+                            <td>{{ duty.semester }}</td>
+                            <td>{{ duty.duty_date }}</td>
+                            <td>{{ duty.start_time | time12 }}</td>
+                            <td>{{ duty.end_time | time12 }}</td>
+                            <td>{{ duty.hall_number }}</td>
+                            <td>{{ duty.building_name }}</td>
+                            <td>
+                                <form action="{{ url_for('faculty_duty_complete', duty_id=duty.id) }}" method="POST" onsubmit="return confirm('Mark this duty as completed?');">
+                                    <button type="submit">Mark as Completed</button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="10">
+                                No active examination duties assigned.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- DUTY TRANSFER AND AVAILABLE FACULTY -->
+        <div class="content-card" id="duty-transfer">
+            <h2>Duty Handover & Available Faculty</h2>
+            <p>Choose a replacement only if you cannot attend your assigned duty. Availability is checked against existing duties and timetable classes.</p>
+            {% for duty in duties %}
+                <div class="content-card" style="margin: 16px 0; background: #f8fbff;">
+                    <h3>{{ duty.exam_name }} — {{ duty.duty_date }}</h3>
+                    <p>{{ duty.start_time | time12 }} to {{ duty.end_time | time12 }} | Hall {{ duty.hall_number }}</p>
+                    <strong>Faculty without a clash for this slot</strong>
+                    {% set candidates = availability.get(duty.id, []) %}
+                    {% if candidates %}
+                        <div class="table-wrapper"><table>
+                            <thead><tr><th>Name</th><th>Department</th><th>Phone</th></tr></thead>
+                            <tbody>{% for person in candidates %}<tr><td>{{ person.name }}</td><td>{{ person.department }}</td><td>{{ person.phone }}</td></tr>{% endfor %}</tbody>
+                        </table></div>
+                        <form action="{{ url_for('faculty_duty_transfer') }}" method="POST" style="display:grid; gap:10px; margin-top:12px;">
+                            <input type="hidden" name="duty_id" value="{{ duty.id }}">
+                            <label>Select replacement faculty</label>
+                            <select name="to_faculty_id" required>
+                                <option value="">Select faculty</option>
+                                {% for person in candidates %}<option value="{{ person.id }}">{{ person.name }} — {{ person.department }} ({{ person.phone }})</option>{% endfor %}
+                            </select>
+                            <label>Reason for not attending</label>
+                            <textarea name="reason" rows="2" required placeholder="Enter reason for duty handover"></textarea>
+                            <label>Transfer method</label>
+                            <select name="transfer_method" required>
+                                <option value="request">Request approval from replacement faculty</option>
+                                <option value="direct">Direct transfer (immediate)</option>
+                            </select>
+                            <button type="submit">Submit Duty Handover</button>
+                        </form>
+                    {% else %}<p>No other faculty member is currently available for this examination slot.</p>{% endif %}
+                </div>
+            {% else %}<p>You have no active duties requiring handover.</p>{% endfor %}
+        </div>
+
+        <!-- INCOMING TRANSFER REQUESTS -->
+        <div class="content-card" id="incoming-requests">
+            <h2>Incoming Duty Transfer Requests</h2>
+            {% for req in incoming_requests %}
+                <div class="notification-card">
+                    <strong>{{ req.exam_name }} — {{ req.duty_date }}</strong>
+                    <p>Requested by: {{ req.from_name }} | Hall: {{ req.hall_number }}</p>
+                    <p>Reason: {{ req.reason }}</p>
+                    <form action="{{ url_for('faculty_transfer_response', request_id=req.id, action='accept') }}" method="POST" style="display:inline"><button type="submit">Accept</button></form>
+                    <form action="{{ url_for('faculty_transfer_response', request_id=req.id, action='reject') }}" method="POST" style="display:inline"><button type="submit">Reject</button></form>
+                </div>
+            {% else %}<p>No pending transfer requests.</p>{% endfor %}
+        </div>
+
+        <!-- COMPLETED DUTY HISTORY -->
+        <div class="content-card" id="duty-history">
+            <h2>Completed Duty History</h2>
+            <div class="table-wrapper"><table>
+                <thead><tr><th>Examination</th><th>Date</th><th>Time</th><th>Hall</th><th>Status</th><th>Confirmation</th></tr></thead>
+                <tbody>{% for duty in completed_duties %}
+                    <tr><td>{{ duty.exam_name }}</td><td>{{ duty.duty_date }}</td><td>{{ duty.start_time | time12 }} – {{ duty.end_time | time12 }}</td><td>{{ duty.hall_number }}</td><td>{{ duty.completion_status if duty.completion_status == 'Completed' else 'Time elapsed' }}</td><td>{% if duty.completion_status != 'Completed' %}<form action="{{ url_for('faculty_duty_complete', duty_id=duty.id) }}" method="POST"><button type="submit">Confirm Completed</button></form>{% else %}Marked{% endif %}</td></tr>
+                {% else %}<tr><td colspan="6">No completed duties in your history yet.</td></tr>{% endfor %}</tbody>
+            </table></div>
+        </div>
+
+        <!-- TRANSFER HISTORY -->
+        <div class="content-card" id="transfer-history">
+            <h2>Duty Transfer History</h2>
+            <div class="table-wrapper"><table>
+                <thead><tr><th>Examination</th><th>Date</th><th>From</th><th>To</th><th>Reason</th><th>Method</th><th>Status</th></tr></thead>
+                <tbody>{% for item in transfer_history %}
+                    <tr><td>{{ item.exam_name }}</td><td>{{ item.duty_date }}</td><td>{{ item.from_name }}</td><td>{{ item.to_name }}</td><td>{{ item.reason }}</td><td>{{ 'Direct' if item.transfer_method == 'direct' else 'Approval' }}</td><td>{{ item.status }}</td></tr>
+                {% else %}<tr><td colspan="7">No duty transfers recorded.</td></tr>{% endfor %}</tbody>
+            </table></div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+
+        <div class="content-card" id="notifications">
+
+            <h2>Notifications</h2>
+
+            <p>
+                You have
+                <strong>{{ unread_notification_count }}</strong>
+                unread notification(s).
+            </p>
+
+            {% if notifications %}
+
+                {% for notification in notifications %}
+
+                    <div class="notification-card">
+
+                        <div class="notification-header">
+
+                            <strong>
+                                {% if notification['is_read'] == 0 %}
+                                    New Notification
+                                {% else %}
+                                    Notification
+                                {% endif %}
+                            </strong>
+
+                            <span>
+                                {{ notification['created_at'] }}
+                            </span>
+
+                        </div>
+
+                        <p>
+                            {{ notification['message'] }}
+                        </p>
+
+                        {% if notification['is_read'] == 0 %}
+
+                            <form
+                                action="{{ url_for('mark_notification_read', notification_id=notification['id']) }}"
+                                method="POST">
+
+                                <button type="submit">
+                                    Mark as Read
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <span class="notification-read">
+                                Read
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No notifications available.</p>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

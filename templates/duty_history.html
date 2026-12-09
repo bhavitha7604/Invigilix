@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Duty History</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<div class="sidebar"><h2>Exam Portal</h2><p class="sidebar-subtitle">Admin Panel</p>
+<a href="{{ url_for('admin_dashboard') }}">Dashboard</a><a href="{{ url_for('faculty_management') }}">Faculty Management</a>
+<a href="{{ url_for('timetable_management') }}">Timetable Management</a><a href="{{ url_for('examination_management') }}">Examination Management</a>
+<a href="{{ url_for('hall_management') }}">Hall Management</a><a href="{{ url_for('duty_allocation') }}">Duty Allocation</a>
+<a href="{{ url_for('duty_history') }}" class="active">Duty History</a><a href="{{ url_for('conflict_management') }}">Conflict Management</a>
+<a href="{{ url_for('reports') }}">Reports</a><a href="{{ url_for('logout') }}">Logout</a></div>
+<div class="main-content"><div class="page-header"><div><h1>Duty History</h1><p>Completed and past duties are retained here for records.</p></div></div>
+<div class="content-card"><div class="table-container"><table><thead><tr><th>Examination</th><th>Faculty</th><th>Hall</th><th>Date</th><th>Start</th><th>End</th><th>Status</th></tr></thead><tbody>
+{% for duty in duty_list %}<tr><td>{{ duty.exam_name }}</td><td>{{ duty.faculty_name }}</td><td>{{ duty.hall_number }} - {{ duty.building_name }}</td><td>{{ duty.duty_date }}</td><td>{{ duty.start_time|time12 }}</td><td>{{ duty.end_time|time12 }}</td><td>{{ duty.completion_status or 'Past duty' }}</td></tr>
+{% else %}<tr><td colspan="7">No completed or past duties found.</td></tr>{% endfor %}</tbody></table></div></div></div></body></html>

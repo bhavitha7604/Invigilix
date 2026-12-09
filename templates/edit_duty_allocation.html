@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Duty Allocation</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><div class="sidebar"><h2>Exam Portal</h2><p class="sidebar-subtitle">Admin Panel</p>
+<a href="{{ url_for('admin_dashboard') }}">Dashboard</a><a href="{{ url_for('faculty_management') }}">Faculty Management</a>
+<a href="{{ url_for('timetable_management') }}">Timetable Management</a><a href="{{ url_for('examination_management') }}">Examination Management</a>
+<a href="{{ url_for('hall_management') }}">Hall Management</a><a href="{{ url_for('duty_allocation') }}" class="active">Duty Allocation</a>
+<a href="{{ url_for('duty_history') }}">Duty History</a><a href="{{ url_for('conflict_management') }}">Conflict Management</a>
+<a href="{{ url_for('reports') }}">Reports</a><a href="{{ url_for('logout') }}">Logout</a></div>
+<div class="main-content"><div class="page-header"><div><h1>Edit Duty Allocation</h1><p>Update the examination, hall or assigned faculty.</p></div></div>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash-message {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+<div class="content-card"><form method="POST">
+<label>Examination</label><select name="exam_id" required>{% for exam in exam_list %}<option value="{{ exam.id }}" {% if exam.id == duty.exam_id %}selected{% endif %}>{{ exam.exam_name }} - {{ exam.subject }} ({{ exam.exam_date }})</option>{% endfor %}</select>
+<label>Hall</label><select name="hall_id" required>{% for hall in hall_list %}<option value="{{ hall.id }}" {% if hall.id == duty.hall_id %}selected{% endif %}>{{ hall.hall_number }} - {{ hall.building_name }}</option>{% endfor %}</select>
+<label>Faculty</label><select name="faculty_id" required>{% for faculty in faculty_list %}<option value="{{ faculty.id }}" {% if faculty.id == duty.faculty_id %}selected{% endif %}>{{ faculty.name }} - {{ faculty.department }}</option>{% endfor %}</select>
+<button type="submit" class="allocation-btn">Save Changes</button> <a href="{{ url_for('duty_allocation') }}">Cancel</a></form></div></div></body></html>
